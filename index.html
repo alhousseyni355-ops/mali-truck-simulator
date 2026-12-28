@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mali Truck Simulator</title>
+<meta name="description" content="Mali Truck Simulator, jeu de camion en 3D sur les vraies routes du Mali.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mali Truck">
+<link rel="icon" href="images/icone.png">
+<link rel="apple-touch-icon" href="images/icone.png">
+<link rel="manifest" href="manifest.json">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#17191c">
+<link rel="preload" as="image" href="images/chargement.webp">
+<link rel="stylesheet" href="style.css?v=20261228">
+</head>
+<body>
+<canvas id="vue" aria-label="Vue du jeu"></canvas>
+
+<div id="hud" hidden>
+  <button id="gps" aria-label="Ouvrir la carte"><span id="virage" hidden><i id="v-fleche"></i><span id="v-texte"></span><b id="v-dist"></b></span><canvas id="c-gps" width="390" height="274"></canvas><span id="g-ici"><b id="g-quartier"></b><small id="g-region"></small></span></button>
+  <button id="plie" aria-label="Replier la carte"></button>
+  <div id="limite" aria-label="Vitesse permise">90</div>
+  <div id="ronds"></div><div id="pop" hidden></div>
+  <button id="fil"><span id="co-quoi"></span></button>
+  <div id="infos"><b id="i-heure"></b><span id="i-jour"></span><b id="i-argent"></b></div>
+  <div id="cadran" role="button" aria-label="Compteur, toucher pour les niveaux"></div>
+  <div id="voyants"></div>
+  <div id="jauge" hidden></div>
+  <div id="quai" hidden><canvas id="c-quai" width="220" height="220"></canvas><span id="q-texte"></span></div>
+  <div id="geste" role="status" hidden></div>
+  <div id="actions"></div>
+  <div id="tactile" hidden>
+    <div id="direction"><div id="volant"></div><button id="d-g" aria-label="Gauche"></button><button id="d-d" aria-label="Droite"></button><div id="curseur"><i></i></div></div>
+    <div id="levier" role="slider" aria-label="Boîte de vitesses : P, R, N, D" tabindex="0"></div>
+    <div id="pedales"><button id="p-frein" aria-label="Frein"></button><button id="p-gaz" aria-label="Gaz"></button></div>
+    <div id="cotes"></div><div id="vrai"></div>
+  </div>
+  <div id="manette" hidden><i></i></div>
+</div>
+
+<div id="accueil" class="charge">
+  <div class="fond" id="f-charge"></div>
+  <img id="a-logo" src="images/logo.webp" alt="Mali Truck Simulator" width="696" height="209">
+  <div id="a-charge">
+    <p id="a-slogan">Conduisez • Explorez • Découvrez le Mali</p>
+    <div class="barre"><i id="a-barre"></i></div><span id="a-etat">Chargement... 0%</span><button class="btn" id="a-revient" hidden>Revenir au jeu</button>
+    <img id="a-ville" src="images/silhouette.webp" alt=""><p id="a-signe">Le jeu de camion<br>100% Malien</p>
+  </div>
+  <div id="a-creer"></div>
+</div>
+
+<div id="panneau" hidden>
+  <div id="cadre" role="dialog" aria-modal="true" aria-labelledby="p-titre">
+    <div id="barre" hidden></div>
+    <header><button id="p-retour" aria-label="Retour au menu"></button><h2 id="p-titre"></h2><span id="p-argent"></span><button id="p-ferme" aria-label="Fermer"></button></header>
+    <div id="p-corps"></div>
+  </div>
+</div>
+
+<div id="photo-b" hidden></div>
+<div id="miroirs" hidden></div>
+
+<div id="messages" role="status" aria-live="polite"></div>
+
+<div id="demande" hidden><div id="d-boite" role="alertdialog" aria-labelledby="d-titre"><h2 id="d-titre"></h2><p id="d-texte"></p><div id="d-boutons"></div></div></div>
+
+<div id="voile"><span id="vo-texte"></span></div>
+
+<script src="lib/three.min.js"></script>
+<script src="js/mali.js?v=20261228"></script>
+<script src="js/monde.js?v=20261228"></script>
+<script src="js/regions.js?v=20261228"></script>
+<script src="js/decor.js?v=20261228"></script>
+<script src="js/villes.js?v=20261228"></script>
+<script src="js/batir.js?v=20261228"></script>
+<script src="js/marquages.js?v=20261228"></script>
+<script src="js/bac.js?v=20261228"></script>
+<script src="js/reperes.js?v=20261228"></script>
+<script src="js/chargeur.js?v=20261228"></script>
+<script src="js/modeles.js?v=20261228"></script>
+<script src="js/gamme.js?v=20261228"></script><script src="js/pluie.js?v=20261228"></script><script src="js/camion.js?v=20261228"></script><script src="js/fouzoux.js?v=20261228"></script>
+<script src="js/son.js?v=20261228"></script>
+<script src="js/bruits.js?v=20261228"></script>
+<script src="js/lieux.js?v=20261228"></script><script src="js/services.js?v=20261228"></script>
+<script src="js/decors.js?v=20261228"></script>
+<script src="js/porteurs.js?v=20261228"></script>
+<script src="js/remorques.js?v=20261228"></script>
+<script src="js/bamako.js?v=20261228"></script><script src="js/sites.js?v=20261228"></script>
+<script src="js/statues.js?v=20261228"></script><script src="js/peages.js?v=20261228"></script><script src="js/depots.js?v=20261228"></script>
+<script src="js/trafic.js?v=20261228"></script>
+<script src="js/carte.js?v=20261228"></script>
+<script src="js/ecrans.js?v=20261228"></script>
+<script src="js/ciel.js?v=20261228"></script>
+<script src="js/mecanique.js?v=20261228"></script>
+<script src="js/jeu.js?v=20261228"></script>
+<script src="js/carriere.js?v=20261228"></script>
+<script src="js/salles.js?v=20261228"></script>
+<script src="js/interieurs.js?v=20261228"></script>
+<script src="js/bureaux.js?v=20261228"></script>
+<script src="js/ui.js?v=20261228"></script>
+<script src="js/accueil.js?v=20261228"></script>
+<script src="js/gestion.js?v=20261228"></script>
+<script src="js/atouts.js?v=20261228"></script>
+<script src="js/hub.js?v=20261228"></script>
+<script src="js/principal.js?v=20261228"></script>
+</body>
+</html>
