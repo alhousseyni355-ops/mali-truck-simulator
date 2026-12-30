@@ -6,7 +6,7 @@ const rezDe = (m, k) => m.banco && !(!m.rang && k < .38) ? FAC.banco : !m.rang &
 const PLAQUES = MALI.noms.filter(Boolean);
 /* quel cours d'eau passe ici : l'ouest c'est le bassin du Sénégal, le sud-est le Bani, le reste le Niger */
 const eauSous = (x, z) => { const v = VILLES.reduce((a, b) => hypot(b.x - x, b.z - z) < hypot(a.x - x, a.z - z) ? b : a).id; return { kayes: 'Fleuve Sénégal', kita: 'Rivière Bakoye', bougouni: 'Rivière Baoulé', san: 'Rivière Bani', bla: 'Rivière Bani', sevare: 'Rivière Bani', dioila: 'Rivière Baoulé', koutiala: 'Rivière Banifing', sikasso: 'Rivière Banifing', nioro: 'Rivière Kolimbiné', diema: 'Rivière Baoulé' }[v] || 'Fleuve Niger'; };
-const surLot = (x, z) => lieuxPres(x, z).some(l => { const [u, w] = l.uw(x, z); return abs(u) < 38 && w > 0 && w < 97; });
+const surLot = (x, z) => lieuxPres(x, z).some(l => { const [u, w] = l.uw(x, z); return abs(u) < (l.demi || 38) && w > 0 && w < (l.fond || 97); });
 Object.assign(Decor, {
   rayonVille: 400, rayonLoin: 1150,
   initVilles() {
@@ -31,7 +31,7 @@ Object.assign(Decor, {
     }
     yield; let i = 0;
     for (const [e, s] of c.r) {
-      if (++i % 12 === 0) yield; if (surPont(e, s, 7)) continue; const a = surRoute(e, s - 4), b = surRoute(e, s + 4), p = surRoute(e, s), C = cos(p.th), S = sin(p.th), V = e.ville, coeur = 1 - min(1, hypot(p.x - V.x, p.z - V.z) / V.r), dalle = e.cl < 3 || e.cl === 3 && V.t > 1, pas27 = floor(s / 27) !== floor((s - 8) / 27), entree = V.lieux.some(l => l.e === e && l.type !== 'marche' && abs(l.s - s) < 54), devant = entree && V.lieux.some(l => l.e === e && l.type !== 'marche' && abs(l.s - s) < 26);
+      if (++i % 12 === 0) yield; if (surPont(e, s, 7)) continue; const a = surRoute(e, s - 4), b = surRoute(e, s + 4), p = surRoute(e, s), C = cos(p.th), S = sin(p.th), V = e.ville, coeur = 1 - min(1, hypot(p.x - V.x, p.z - V.z) / V.r), dalle = e.cl < 3 || e.cl === 3 && V.t > 1, pas27 = floor(s / 27) !== floor((s - 8) / 27), entree = V.lieux.some(l => l.e === e && l.type !== 'marche' && abs(l.s - s) < (l.demi ? 66 : 54)), devant = entree && V.lieux.some(l => l.e === e && l.type !== 'marche' && abs(l.s - s) < 26);
       for (const c2 of [1, -1]) {
         const K = e.k + med(e, s), X = w => p.x + C * c2 * (w + K), Z = w => p.z - S * c2 * (w + K), x = X(9.7), zz = Z(9.7); if (surLot(x, zz) || carrefour(x, zz, 1.7) || this.surLaRoute(x, zz, 7.4)) continue;
         if (dalle) { const ka = e.k + med(e, s - 4), kb = e.k + med(e, s + 4), pt = (q, w, dy) => [q.x + cos(q.th) * c2 * (w + (q === a ? ka : kb)), q.h + dy, q.z - sin(q.th) * c2 * (w + (q === a ? ka : kb))], col = teinte(floor(s / 8) % 2 ? 0xd9cfc2 : 0xcfc4b5), [m, n] = c2 > 0 ? [a, b] : [b, a]; Q.quad(pt(m, 8.25, .04), pt(n, 8.25, .04), pt(n, 11.3, .04), pt(m, 11.3, .04), FAC.toit, col); Q.quad(pt(m, 8.25, -.4), pt(n, 8.25, -.4), pt(n, 8.25, .04), pt(m, 8.25, .04), FAC.toit, col, .75, .9); Q.quad(pt(n, 11.3, -.5), pt(m, 11.3, -.5), pt(m, 11.3, .04), pt(n, 11.3, .04), FAC.toit, col, .75, .9); }

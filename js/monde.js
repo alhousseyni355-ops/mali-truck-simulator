@@ -212,10 +212,13 @@ const repere = (L, e, s) => {
 };
 const de_ = n => /^[AEIOUYÉ]/i.test(n) ? 'd’' + n : 'de ' + n, nomSociete = (soc, V) => { const b = V.id === 'bamako', n = de_(V.nom); return { avion: b ? 'Aéroport de Sénou, le fret' : 'Aéroport ' + n, camp: 'Camp militaire ' + n, douane: 'Dépôt de la Douane', zoo: 'Zoo national', foret: 'Forêt classée ' + n, entrepot: b ? 'Grands Entrepôts Boulkassoum Maïga' : 'Entrepôts ' + hommage(), gare: b ? 'Autogare de Niamana' : 'Autogare ' + n }[soc] || SOCIETES[soc].nom; };
 MALI.lieux.forEach(([v, a, s, cote, k]) => { const V = VILLES[v], [type, soc] = k.split(':'), L = { id: V.id + ':' + V.lieux.length, type, soc, cote, ville: V, nom: type === 'garage' ? 'Garage Hadiza Maïga' : AVEC_NOM[type] ? AVEC_NOM[type] + hommage() : SERVICES[type] ? SERVICES[type] : type === 'marche' ? 'Marché de ' + V.nom : nomSociete(soc, V) }; repere(L, ARETES[a], s / 10); L.sr = L.s - 22; const c = L.pt(0, 40); L.x = c.x; L.z = c.z; if (soc) V.soc.push(soc); V.lieux.push(L); TOUS_LIEUX.push(L); });
+/* le siège du joueur : un grand terrain par ville, en face du garage quand il y a la place. [ville, rue, distance, côté] */
+const TERRAINS_SIEGE = [['bamako', 61, 602, -1], ['segou', 138, 253, -1], ['san', 177, 277, -1], ['sevare', 194, 193, -1], ['kati', 229, 450, 1], ['koulikoro', 234, 491, -1], ['kita', 249, 300, -1], ['nioro', 269, 288, -1], ['kayes', 301, 125, -1], ['bougouni', 329, 85, 1], ['sikasso', 351, 182, 1], ['koutiala', 428, 439, -1], ['niono', 446, 85, -1], ['bandiagara', 455, 301, 1], ['douentza', 466, 374, 1], ['gao', 499, 227, 1], ['menaka', 512, 533, -1], ['tombouctou', 520, 464, 1], ['kidal', 530, 218, -1]];
+for (const [v, a, s, cote] of TERRAINS_SIEGE) { const V = VILLES.find(q => q.id === v), L = { id: v + ':siege', type: 'siege', cote, ville: V, demi: 56.5, fond: 111, get nom() { return typeof Bureau !== 'undefined' && Bureau.niv(v) ? J.nomE : 'Bureaux à vendre'; } }; repere(L, ARETES[a], s); L.sr = s; const c = L.pt(0, 55); L.x = c.x; L.z = c.z; V.lieux.push(L); TOUS_LIEUX.push(L); }
 for (const e of ARETES) for (const q of e.sites) if (q.type in SERVICES) { q.nom = AVEC_NOM[q.type] ? AVEC_NOM[q.type] + hommage() : SERVICES[q.type]; q.sr = q.s; q.route = true; q.id = 'route:' + e.i + ':' + round(q.s); const { x, z } = q; repere(q, e, q.s); q.x = x; q.z = z; TOUS_LIEUX.push(q); }
 /* chaque péage garde toujours le même nom */ for (const e of ARETES) for (const q of e.sites) if (q.type === 'douane') q.hom = hommage();
 const lieu = id => { for (const v of VILLES) for (const l of v.lieux) if (l.id === id) return l; return null; };
-const dansLieu = (l, x, z, m = 0) => { const [u, w] = l.uw(x, z); return abs(u) < LIEU_L / 2 - 1 + m && w > 5 - m && w < 74 + m; };
+const dansLieu = (l, x, z, m = 0) => { const [u, w] = l.uw(x, z); return abs(u) < (l.demi ? l.demi - 1.5 : LIEU_L / 2 - 1) + m && w > 5 - m && w < (l.fond || (l.type === 'garage' ? 97 : 74)) + m; };
 
 /* ---- La hauteur des routes ---- */
 const PONT_H = 7.4, BAC_H = 1.5, platsCases = new Map(), cleP = (i, j) => (i + 512) * 2048 + j + 512;
@@ -229,7 +232,7 @@ for (const e of ARETES) {
   const base = new Float32Array(n + 1); for (let i = 0; i <= n; i++) base[i] = relief(e.X[i], e.Z[i]); let c = e.ville ? moy(base, 5) : moy(moy(base, 24), 10);
   if (!e.ville) for (let i = 0; i <= n; i++) { const d = min(i, n - i) * e.pas; c[i] = plats(e.X[i], e.Z[i], mele(base[i], c[i], lisse(0, 260, d))); }
   /* la chaussée est plate devant un dépôt, un garage, une station */
-  const lots = e.ville ? e.ville.lieux.filter(l => l.e === e).sort((a, b) => a.s - b.s) : [], G = []; for (const l of lots) { const g = G[G.length - 1]; if (g && l.s - g.b < 130) { g.b = l.s; g.l.push(l); } else G.push({ a: l.s, b: l.s, l: [l] }); }
+  const lots = e.ville ? e.ville.lieux.filter(l => l.e === e).sort((a, b) => a.s - b.s) : [], G = []; for (const l of lots) { const g = G[G.length - 1]; const q = l.demi ? 20 : 0; if (g && l.s - q - g.b < 130) { g.b = max(g.b, l.s + q); g.l.push(l); } else G.push({ a: l.s - q, b: l.s + q, l: [l] }); }
   for (const g of G) { const m = (g.a + g.b) / 2, h = c[serre(round(m / e.pas), 0, n)]; for (let i = 0; i <= n; i++) { const s = i * e.pas; c[i] = mele(h, c[i], lisse(40, 100, max(g.a - s, s - g.b, 0))); } }
   /* un pont est haut et droit, avec une rampe de chaque côté */
   for (const [a, b, np] of e.ponts) { const PH = np.startsWith('Bac') ? BAC_H : PONT_H, ra = min(110, a - 6 - e.ta - 6), rb = min(110, e.L - b - 6 - e.tb - 6), d = c.slice(); for (let i = 0; i <= n; i++) { const s = i * e.pas, t = s < a - 6 ? 1 - (a - 6 - s) / max(20, ra) : s > b + 6 ? 1 - (s - b - 6) / max(20, rb) : 1; if (t > 0) c[i] = t >= 1 ? PH + (PH > 3 ? .9 : 0) * sin(serre((s - a) / (b - a), 0, 1) * PI) : mele(d[i], PH, t * .85 + lisse(0, 1, t) * .15); } c = moy(c, 2); }
@@ -279,14 +282,15 @@ const quartier = (x, z) => { let b = null, m = 260 * 260; for (const q of QUARTI
 const T_CARRE = 160, CARRES = new Map(), cleC = (i, j) => (i + 2048) * 8192 + j + 2048;
 const carre = (i, j, cree) => { const k = cleC(i, j); let c = CARRES.get(k); if (!c && cree) CARRES.set(k, c = { i, j, x: (i + .5) * T_CARRE, z: (j + .5) * T_CARRE, m: [], r: [], n: [], ville: null }); return c || null; };
 const carreDe = (x, z, cree) => carre(floor(x / T_CARRE), floor(z / T_CARRE), cree);
-MALI.maisons.forEach(([x0, z0, t], v) => { const D = new DataView(octets(t)); for (let o = 0; o < D.byteLength; o += 8) { const q = D.getUint8(o + 7), m = { x: (x0 + D.getUint16(o, true)) / 10, z: (z0 + D.getUint16(o + 2, true)) / 10, th: D.getUint8(o + 4) / 256 * TAU, w: D.getUint8(o + 5) / 10, d: D.getUint8(o + 6) / 10, n: q >> 3, rang: q & 7 }; m.R = hypot(m.w, m.d) / 2; if (RONDS_NEUFS.some(i => hypot(NOEUDS[i].x - m.x, NOEUDS[i].z - m.z) < 36 + max(m.w, m.d) / 2)) continue; const c = carreDe(m.x, m.z, true); c.m.push(m); c.ville ||= VILLES[v]; } });
+const surSiege = m => TOUS_LIEUX.some(l => { if (!l.demi || abs(l.x - m.x) > 110 || abs(l.z - m.z) > 110) return false; const [u, w] = l.uw(m.x, m.z), r = max(m.w, m.d) * .6 + 1; return abs(u) < l.demi + r && w > -1 - r && w < l.fond + r; });
+MALI.maisons.forEach(([x0, z0, t], v) => { const D = new DataView(octets(t)); for (let o = 0; o < D.byteLength; o += 8) { const q = D.getUint8(o + 7), m = { x: (x0 + D.getUint16(o, true)) / 10, z: (z0 + D.getUint16(o + 2, true)) / 10, th: D.getUint8(o + 4) / 256 * TAU, w: D.getUint8(o + 5) / 10, d: D.getUint8(o + 6) / 10, n: q >> 3, rang: q & 7 }; m.R = hypot(m.w, m.d) / 2; if (RONDS_NEUFS.some(i => hypot(NOEUDS[i].x - m.x, NOEUDS[i].z - m.z) < 36 + max(m.w, m.d) / 2) || surSiege(m)) continue; const c = carreDe(m.x, m.z, true); c.m.push(m); c.ville ||= VILLES[v]; } });
 for (const e of ARETES) if (e.ville) for (let s = e.ta + 4; s < e.L - e.tb - 4; s += 8) { const p = surRoute(e, s), c = carreDe(p.x, p.z, true); c.r.push([e, s]); c.ville ||= e.ville; }
 for (const n of NOEUDS) { const c = carreDe(n.x, n.z, true); c.n.push(n); c.ville ||= n.ville; }
 const densite = (i, j) => { const c = CARRES.get(cleC(i, j)); return c ? min(1, c.m.length / 14) : 0; };
 const urbain = (x, z) => { const u = x / T_CARRE - .5, v = z / T_CARRE - .5, i = floor(u), j = floor(v), a = u - i, b = v - j; return mele(mele(densite(i, j), densite(i + 1, j), a), mele(densite(i, j + 1), densite(i + 1, j + 1), a), b); };
 /* y a-t-il une maison ou un dépôt ici ? */
 function occupe(x, z, m = 0) {
-  for (const l of lieuxPres(x, z)) { const [u, w] = l.uw(x, z); if (abs(u) < 38 + m && w > 0 && w < 97 + m) return true; }
+  for (const l of lieuxPres(x, z)) { const [u, w] = l.uw(x, z); if (abs(u) < (l.demi || 38) + m && w > 0 && w < (l.fond || 97) + m) return true; }
   if (reserve(x, z, m)) return true;
   const i0 = floor((x - 14) / T_CARRE), i1 = floor((x + 14) / T_CARRE), j0 = floor((z - 14) / T_CARRE), j1 = floor((z + 14) / T_CARRE); for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const c = CARRES.get(cleC(i, j)); if (c) for (const h of c.m) { const dx = x - h.x, dz = z - h.z; if (dx * dx + dz * dz > (h.R + m) ** 2) continue; const s = sin(h.th), k = cos(h.th); if (abs(dx * k - dz * s) < h.w / 2 + m && abs(dx * s + dz * k) < h.d / 2 + m) return true; } } return false;
 }
@@ -296,7 +300,7 @@ for (const [v, type, x, z, th, w, d] of MALI.monuments) { const q = { ville: VIL
 for (const [e, s, type, nom, m] of MALI.portes || []) { const a = ARETES[e], p = surRoute(a, s / 10); (a.portes ||= []).push({ e: a, s: s / 10, type, nom, m, x: p.x, z: p.z, th: p.th }); if (m) (a.ilots ||= []).push({ s: s / 10, m, l: 8, t: 34 }); SITES.push({ ville: a.ville, type: 'porte', x: p.x, z: p.z, th: p.th, c: cos(p.th), s: sin(p.th), w: 21, l: 16 }); }
 for (const q of SITES) { const R = hypot(q.w, q.l) + 62; for (let i = floor((q.x - R) / 128); i <= floor((q.x + R) / 128); i++) for (let j = floor((q.z - R) / 128); j <= floor((q.z + R) / 128); j++) { const k = cle(i, j); sitesCases.has(k) ? sitesCases.get(k).push(q) : sitesCases.set(k, [q]); } }
 function reserve(x, z, m = 0) { const l = sitesCases.get(cle(floor(x / 128), floor(z / 128))); if (l) for (const q of l) { const a = x - q.x, b = z - q.z; if (abs(a * q.c - b * q.s) < q.w + m && abs(a * q.s + b * q.c) < q.l + m) return q; } return null; }
-const lieuxCases = new Map(); for (const l of TOUS_LIEUX) { const c = l.pt(0, 50), k0 = floor((c.x - 70) / 128), k1 = floor((c.x + 70) / 128), q0 = floor((c.z - 70) / 128), q1 = floor((c.z + 70) / 128); for (let i = k0; i <= k1; i++) for (let j = q0; j <= q1; j++) { const k = cle(i, j); lieuxCases.has(k) ? lieuxCases.get(k).push(l) : lieuxCases.set(k, [l]); } }
+const lieuxCases = new Map(); for (const l of TOUS_LIEUX) { const c = l.pt(0, 50), R = l.demi ? 96 : 70, k0 = floor((c.x - R) / 128), k1 = floor((c.x + R) / 128), q0 = floor((c.z - R) / 128), q1 = floor((c.z + R) / 128); for (let i = k0; i <= k1; i++) for (let j = q0; j <= q1; j++) { const k = cle(i, j); lieuxCases.has(k) ? lieuxCases.get(k).push(l) : lieuxCases.set(k, [l]); } }
 const RIEN = [], lieuxPres = (x, z) => lieuxCases.get(cle(floor(x / 128), floor(z / 128))) || RIEN;
 
 /* le sol d'un site : le niveau de la rue devant lui, 20 cm plus bas */
@@ -314,7 +318,7 @@ function hauteur(x, z, p) {
   if (p && p.d < 62) { let f = 1; for (const [a, b] of p.e.ponts) f = min(f, lisse(2, 14, max(a - p.s, p.s - b))); if (f) h = mele(h, mele(p.h - .25, h, lisse(13, 60, p.d)), f); }
   { const l = sitesCases.get(cle(floor(x / 128), floor(z / 128))); let b = 1; if (l) { let y = 0; for (const q of l) if (q.h !== undefined) { const a = x - q.x, c = z - q.z, u = max(abs(a * q.c - c * q.s) - q.w - 7, 0), w = max(abs(a * q.s + c * q.c) - q.l - 7, 0), k = lisse(0, q.type === 'piste' ? 60 : 48, hypot(u, w)); if (k < b) { b = k; y = q.h - .2; } } if (b < 1) h = mele(y, h, max(b, p ? lisse(11.4, 8.6, p.d) : 0)); } }
   const n = dr < 110 && carrefour(x, z, 7); if (n) h = n.h - .25;
-  for (const l of lieuxPres(x, z)) if (!l.route) { const [u, w] = l.uw(x, z), d = max(abs(u) - 38, 4 - w, w - 98, 0); if (d < 22) h = mele(l.h - .25, h, lisse(1, 22, d)); }
+  for (const l of lieuxPres(x, z)) if (!l.route) { const [u, w] = l.uw(x, z), d = max(abs(u) - (l.demi || 38), 4 - w, w - (l.fond || 98), 0); if (d < 22) h = mele(l.h - .25, h, lisse(1, 22, d)); }
   if (r < 14 && !(p && p.d < 11 && !surPont(p.e, p.s, 4))) h = min(h, mele(-4.6, 2.6, lisse(-24, 13, r)));
   return h;
 }
@@ -327,7 +331,7 @@ function terrain(x, z) { const u = x / PAS_SOL, v = z / PAS_SOL, i = floor(u), j
 function sol(x, z, y) {
   if (y !== undefined) { const q = volA(x, z); if (q && abs(q.lat) < VOL_L + .5 && y > q.h - 2.5) return q.h; if (BAC && y > BAC_H - 1.4) { const h = BAC.dessus(x, z); if (h !== null) return h; } }
   const p = proche(x, z); if (p && (p.d < 6.7 || p.e.larges && elargie(p)) && !(BAC && BAC.vide(p))) return p.h; const n = carrefour(x, z); if (n) return n.h;
-  for (const l of lieuxPres(x, z)) { const [u, w] = l.uw(x, z); if (abs(u) < 36.5 && w > 5 && w < (l.route ? 76 : 97)) return l.h; }
+  for (const l of lieuxPres(x, z)) { const [u, w] = l.uw(x, z); if (abs(u) < (l.demi || 36.5) && w > 5 && w < (l.fond || (l.route ? 76 : 97))) return l.h; }
   return terrain(x, z) + .04;
 }
 

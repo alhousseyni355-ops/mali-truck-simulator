@@ -68,7 +68,7 @@ const Carriere = {
   prime: r => .35 * (1 - r.usure * .5),
   nouvelleRem(type, c, L) { const n = 1 + J.remorques.reduce((m, r) => max(m, r.n), 0), r = { n, type, c, usure: 0, km: 0, pos: null, chauf: null }; J.remorques.push(r); this.gare(r, L); return r; },
   /* une place libre dans la cour d'un garage */
-  gare(r, L) { const P = [-31, -27, -23, 23, 27, 31].map(u => L.pt(u, 50)), q = P.find(p => !J.remorques.some(o => o !== r && o.pos && hypot(o.pos.x - p.x, o.pos.z - p.z) < 2)) || P[r.n % 6]; r.pos = { x: q.x, z: q.z, th: L.versRue }; },
+  gare(r, L) { const P = Immeubles.placesR(L), q = P.find(p => !J.remorques.some(o => o !== r && o.pos && hypot(o.pos.x - p.x, o.pos.z - p.z) < 2)) || P[r.n % 6]; r.pos = { x: q.x, z: q.z, th: L.versRue }; },
   valeurRem: r => round(REMORQUES[r.type].prix * .6 * (1 - r.usure * .6) / 1e4) * 1e4,
   entretienRem: r => r.usure < .02 ? 0 : round(r.usure * REMORQUES[r.type].prix * .12 / 1000) * 1000,
   use(r, km) { r.km += km; r.usure = min(1, r.usure + km * 2.2e-5); },
