@@ -22,16 +22,17 @@ Object.assign(Decor, {
   muret(F, x, zz, th, l, c, h = 1.5) { const y = hauteur(x, zz) - .3; F.add('mur', bloc(l, h, .32, .12, 1), { p: [x, y + h / 2, zz], r: [0, th, 0], c, uv: UV3(l, h), ombre: [.72, 1, y, y + 1.2] }); },
   /* un village : la région décide de ce qu'on y construit */
   *village(q) {
-    const z = this.zone(), { Q, F } = z, r = hasard(q.graine), e = q.e, R = paysDe(q.x, q.z), V = R.vil, n = (R.sab > .9 ? 7 : 13) + floor(r() * 9), pl = [], mur = () => R.murs[floor(r() * R.murs.length)];
+    const Hs = [], z = this.zone(), { Q, F } = z, r = hasard(q.graine), e = q.e, R = paysDe(q.x, q.z), V = R.vil, n = (R.sab > .9 ? 9 : 19) + floor(r() * 9), pl = [], mur = () => R.murs[floor(r() * R.murs.length)];
     for (let i = 0; i < n * 2 && pl.length < n; i++) {
       const s = q.s + (r() - .5) * 150, c = r() < .5 ? 1 : -1, front = r() < .5, l = c * (front ? 17.5 + r() * 3 : 27 + r() * 34), p = surRoute(e, s), x = p.x + cos(p.th) * l, zz = p.z - sin(p.th) * l; if (pl.some(a => hypot(a[0] - x, a[1] - zz) < 12.5) || rive(x, zz) < 12 || this.surLaRoute(x, zz, 13) || occupe(x, zz, 6)) continue; pl.push([x, zz]); const face = p.th - c * PI / 2, a = r();
       if (a < V.tente && !front) this.tenteNomade(z, x, zz, face + (r() - .5), .75 + r() * .25);
       else if (a < V.tente + V.rond * (front ? .55 : 1.25)) { const m = front || r() < .4 ? 1 : 2 + floor(r() * 2), M = mur(); for (let k = 0; k < m; k++) { const t = face + (k - (m - 1) / 2) * 2.1; this.caseRonde(z, x + (m > 1 ? sin(t) * -3.6 : 0), zz + (m > 1 ? cos(t) * -3.6 : 0), 1.8 + r() * .8, M, m > 1 ? t : face, r); } if (m > 1) this.muret(F, x - cos(face) * 5, zz + sin(face) * 5, face + PI / 2, 5.5, M); }
       else if (r() < V.pierre) { this.maisonPierre(z, x, zz, face, r, mur()); }
-      else { const b = r() < R.banco + .12, bout = front && r() < .5; this.maison(z, Q, F, x, zz, face, r, { w: front ? 8 + r() * 4 : 7 + r() * 4, d: 7 + r() * 2, rez: bout ? FAC.boutique : b ? FAC.banco : FAC.maison, c: b ? mur() : R.crepis[floor(r() * R.crepis.length)], banco: b, pics: b && r() < R.pics, pente: !b && r() < R.tole }); }
+      else { const w = 8 + r() * 4, d = 7 + r() * 3; Hs.push({ x, z: zz, th: face, w, d, n: 1, rang: front ? 0 : 1 }); z.o.push({ x, z: zz, c: cos(face), s: sin(face), w: w / 2, l: d / 2 }); }
       if (r() < V.grenier) for (let k = 0; k < 1 + floor(r() * 3); k++) { const u = (k % 2 ? 1 : -1) * (5.8 + r() * 1.5), X = x + cos(face) * u - sin(face) * k * 2.4, Z = zz - sin(face) * u - cos(face) * k * 2.4; if (!this.surLaRoute(X, Z, 12)) this.grenier(z, X, Z, face, mur(), r); }
       if (i % 3 === 0) yield;
     }
+    yield* Cite.hameau(z, q.x, q.z, Hs, R);
     for (let i = 0; i < 16; i++) { const s = q.s + (r() - .5) * 160, c = r() < .5 ? 1 : -1, p = surRoute(e, s), l = c * (10.2 + r() * 4), x = p.x + cos(p.th) * l, zz = p.z - sin(p.th) * l; this.gens_(z, { x, z: zz, y: hauteur(x, zz) + .02 }, p.th, r, 8); }
     /* étals sous paillote au bord de la route */
     for (let i = 0; i < 4; i++) { const p = surRoute(e, q.s - 30 + i * 9), l = 11.8, x = p.x + cos(p.th) * l, zz = p.z - sin(p.th) * l, y = hauteur(x, zz); F.add('uni', boite(2.4, .75, 1.1), { p: [x, y + .4, zz], r: [0, p.th + PI / 2, 0], c: 0x8a6440 }); for (const [a, b] of [[-1.4, -.8], [1.4, -.8], [1.4, .8], [-1.4, .8]]) F.add('uni', rond(.05, 2.3, 4), { p: [x + sin(p.th) * a + cos(p.th) * b, y + 1.15, zz + cos(p.th) * a - sin(p.th) * b], c: 0x7a5a3c }); F.add('paille', bloc(3.5, .22, 2.5, .08, 1), { p: [x, y + 2.38, zz], r: [0, p.th + PI / 2, 0], c: 0xdcc08a, uv: [0, 0, 1.6, .5] }); for (let k = 0; k < 7; k++) F.add('uni', new THREE.IcosahedronGeometry(.2, 0), { p: [x + sin(p.th) * (k - 3) * .33, y + .9, zz + cos(p.th) * (k - 3) * .33], c: [0xe8912a, 0xc8321f, 0x7fa33a][i % 3] }); }

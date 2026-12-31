@@ -42,7 +42,7 @@ const Gens = {
   },
   /* change de scène : la rue ou l'intérieur d'un bâtiment */
   vers(scene) { for (const k in this.T) for (const M of this.T[k].m) scene.add(M); scene.add(this.bassine); },
-  type(p) { return p.moto && !p.m ? this.R[p.c % this.R.length] : p.m || (p.f ? this.F : this.H)[p.c % 12]; },
+  type(p) { return p.moto && !p.m ? this.R[p.c % this.R.length] : p.m && (this.T[p.m] ? p.m : 'denim') || (p.f ? this.F : this.H)[p.c % 12]; },
   main: V3(), M: new THREE.Matrix4(), q: new THREE.Quaternion(), e: new THREE.Euler(), p: V3(), h: V3(), b: V3(),
   dessine(liste, t, cam, dir, x, z) {
     if (!this.pret) return; for (const k in this.T) this.T[k].n = [0, 0]; let nb = 0, total = 0; const L = [];

@@ -56,7 +56,7 @@ const Hub = {
 
 /* ---- La barre du haut et les pages ---- */
 const PAGES = [['accueil', 'maison', 'Accueil'], ['camions', 'camionV', 'Mes véhicules'], ['missions', 'contrats', 'Missions'], ['profil', 'chauffeurV', 'Chauffeur'], ['magasin', 'panier', 'Concessionnaire'], ['entreprise', 'bureauV', 'Entreprise'], ['carte', 'plan', 'Carte'], ['reglages', 'reglage', 'Paramètres']], EN_3D = new Set(['accueil', 'camions', 'magasin']);
-const FENETRES = new Set(['achats', 'photo', 'bureau']), titreDe = { ...Object.fromEntries(PAGES.map(p => [p[0], p[2]])), succes: 'Succès', banque: 'Banque' };
+const FENETRES = new Set(['achats', 'photo', 'bureau', 'guichet']), titreDe = { ...Object.fromEntries(PAGES.map(p => [p[0], p[2]])), succes: 'Succès', banque: 'Banque' };
 const chip = (i, t, d) => `<span class="chip">${ic(i)}<b>${t}</b>${d ? `<small>${d}</small>` : ''}</span>`, teintesR = (a, L, v) => `<div class="points-c">${L.map(p => `<button data-a="${a}|${p}" class="${p === v ? 'on' : ''}" aria-label="${NOMS_TEINTES[p] || 'Couleur'}"><i style="background:${hex6(p)}"></i></button>`).join('')}</div>`;
 Object.assign(Ui, {
   barre() {

@@ -51,7 +51,7 @@ const Partie = {
   essai(p, encore) { if (p.essai && !encore) return false; p.essai = 1; p.argent = max(p.argent, this.ESSAI); p.comp ||= {}; for (const k in COMPETENCES) p.comp[k] = COMPETENCES[k].max; return true; },
   nouvelle(nom, m, v) {
     const p = {
-      v: 1, carte: 3, fz: 1, arr: 1, maj: 0, nom, m, argent: 75000, xp: 0, pts: 0, comp: {}, t: 7 * 60 + 40, meteo: 'clair', meteoFin: 900,
+      v: 1, carte: 3, fz: 1, arr: 1, ouv: 1, maj: 0, nom, m, argent: 75000, xp: 0, pts: 0, comp: {}, t: 7 * 60 + 40, meteo: 'clair', meteoFin: 900,
       patron: { g: 0, liv: 0, conf: 50 }, camions: [Carriere.camionPrete(0)], actif: 0, pied: null, job: null, prises: [], fatigue: .05,
       garages: [], grand: [], base: v, vus: [v], employes: [], recettes: 0, remorques: [], rem: null, nomE: 'Transports ' + nom, stock: { huile: 1, eau: 1, roue: 1 }, pret: null, gps: null, journal: [], succes: {}, conseils: {}, jours: 0,
       stats: { km: 0, livraisons: 0, quais: 0, gains: 0, amendes: 0, gasoil: 0, suite: 0, douanes: 0, nuits: 0 },

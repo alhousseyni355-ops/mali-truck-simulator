@@ -3,6 +3,7 @@
    La lumière des lampes et celle du ciel y sont déjà calculées, coin par coin : le téléphone n'a rien à calculer.
    Repère d'un modèle : x à droite vu de la rue, y vers le fond, z en haut, en mètres. */
 const lumBat = { cielC: { value: new THREE.Color() }, lampeC: { value: new THREE.Color() }, enseigne: { value: 0 }, soleilD: { value: 1 }, vent: { value: 0 } };
+/* les immeubles des villes ont leur propre planche d'images */ const VILC = /^(banque|mairie|clinique|halle)$/;
 const Bati = {
   base: 'modeles/bati/', T: {}, M: {}, L: {}, env: { d: null, o: null }, SL: 1.5, SJ: 1.6,
   image(n, { srgb = true, rep = false, ani = 4 } = {}) {
@@ -36,9 +37,9 @@ const Bati = {
     else if (n === 'trait') m = this.eclaire(S({ roughness: .6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), { ded });
     else if (n === 'ens' || n === 'ensg') m = this.eclaire(S({ map: t(n === 'ens' ? 'ens_s' : 'ens_g'), roughness: .5 }), { ded, ens: !ded });
     else if (n === 'met') m = this.eclaire(S({ map: t('met'), roughness: .5 }), { ded, ens: !ded });
-    else if (n === 'srv') m = this.eclaire(S({ map: t('srv'), roughness: .5 }), { ded, ens: !ded });
+    else if (n === 'srv' || n === 'vil') m = this.eclaire(S({ map: t(n), roughness: .5 }), { ded, ens: !ded });
     else if (n === 'carte') m = new THREE.MeshBasicMaterial({ map: t('carte'), color: 0xd6d6d6 });
-    else if (n === 'dec') m = this.eclaire(S({ map: t('dec_s'), roughness: .85, alphaTest: .42, side: THREE.DoubleSide, envMapIntensity: .4 }), { ded, feuille: 1 });
+    else if (n === 'dec') m = this.eclaire(S({ map: t('dec_s'), color: 0xc4cda6, roughness: .85, alphaTest: .42, side: THREE.DoubleSide, envMapIntensity: .4 }), { ded, feuille: 1 });
     else if (n === 'sol') m = this.eclaire(S({ map: t('sol'), roughnessMap: t('sol_r'), roughness: 1.25, envMapIntensity: .28 }), { ded, lm });
     else if (n === 'car') m = this.eclaire(S({ map: t('car'), roughness: .3, envMapIntensity: .8 }), { ded, lm });
     else if (n === 'bois') m = this.eclaire(S({ map: t('bois'), roughness: .42, envMapIntensity: .7 }), { ded, lm });
@@ -50,7 +51,7 @@ const Bati = {
   reflets(d, o, n = 1) { this.env.d = d; this.env.o = o; for (const k in this.M) { const m = this.M[k]; if (!m.isMeshStandardMaterial) continue; const e = m.userData.q === 'verre' ? o : m.userData.ded ? d : o; if (!m.envMap !== !e) m.needsUpdate = true; m.envMap = e; if (m.userData.q === 'verre') m.envMapIntensity = n; } },
   /* un bâtiment entier ; le même n'est chargé qu'une fois */
   charge(nom, recu) {
-    return this.L[nom] ||= Promise.all([this.communes(), nom.startsWith('garage') ? this.image('ens_g', { ani: 8 }) : /^(station|pneus|hotel|resto|peage)/.test(nom) && this.image('srv', { ani: 8 }), recu ? recu(this.base + nom + '.glb') : fetch(this.base + nom + '.glb').then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }), this.image(nom + '_lum', { srgb: false })]).then(([, , b, lm]) => new Promise((ok, no) => (Ch.g = Ch.g || new ChargeurGLB()).parse(b, '', g => ok(new Batiment(nom, g.scene, lm)), no))).catch(e => { delete this.L[nom]; throw e; });
+    return this.L[nom] ||= Promise.all([this.communes(), nom.startsWith('garage') ? this.image('ens_g', { ani: 8 }) : /^(station|pneus|hotel|resto|peage)/.test(nom) ? this.image('srv', { ani: 8 }) : VILC.test(nom) && this.image('vil', { ani: 8 }), recu ? recu(this.base + nom + '.glb') : fetch(this.base + nom + '.glb').then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }), this.image(nom + '_lum', { srgb: false })]).then(([, , b, lm]) => new Promise((ok, no) => (Ch.g = Ch.g || new ChargeurGLB()).parse(b, '', g => ok(new Batiment(nom, g.scene, lm)), no))).catch(e => { delete this.L[nom]; throw e; });
   },
   /* la carte du mur : même dessin que dans Blender, les camions s'y placent avec leurs vraies positions */
   proj() {
@@ -63,7 +64,7 @@ class Batiment {
   constructor(nom, src, lm) {
     this.nom = nom; const I = this.I = { ...src.userData }, G = this.G = new THREE.Group(), K = this.K = new THREE.Group(); K.rotation.x = -PI / 2; G.add(K); this.dedans = []; this.gens = [];
     for (const o of [...src.children]) {
-      if (!o.isMesh) continue; const [gr, q0] = o.name.split('~'), q = q0 === 'ens' && nom.startsWith('garage') ? 'ensg' : q0, w = o.geometry, a = w.attributes, n = a.position.count, C = new Uint16Array(n * 4), A = a.color.array, is = a.color.itemSize, ded = gr.startsWith('ded');
+      if (!o.isMesh) continue; const [gr, q0] = o.name.split('~'), q = q0 === 'ens' && nom.startsWith('garage') ? 'ensg' : q0 === 'srv' && VILC.test(nom) ? 'vil' : q0, w = o.geometry, a = w.attributes, n = a.position.count, C = new Uint16Array(n * 4), A = a.color.array, is = a.color.itemSize, ded = gr.startsWith('ded');
       for (let i = 0; i < n; i++) { for (let t = 0; t < 3; t++) { const v = A[i * is + t] / 255; C[i * 4 + t] = 65535 * (v > .04045 ? ((v + .055) / 1.055) ** 2.4 : v / 12.92); } C[i * 4 + 3] = A[i * is + 3] * 257; }
       const B = new THREE.InterleavedBuffer(C, 4), y = a._lum; w.deleteAttribute('color'); w.deleteAttribute('_lum'); w.setAttribute('color', new THREE.InterleavedBufferAttribute(B, 3, 0, true)); w.setAttribute('kk', new THREE.InterleavedBufferAttribute(B, 1, 3, true)); w.setAttribute('lumi', y); if (a.uv1) { w.setAttribute('uvL', a.uv1); w.deleteAttribute('uv1'); }
       w.boundingBox = null; w.boundingSphere = new THREE.Sphere(V3(0, 0, 0), 1.75); const m = new THREE.Mesh(w, Bati.matiere(q, ded, a.uvL ? lm : null)); m.position.copy(o.position); m.scale.copy(o.scale); m.castShadow = !/verre|trait|carte/.test(q) && !(ded && /ens|met|car|bois/.test(q)); m.receiveShadow = q !== 'carte'; m.name = o.name;

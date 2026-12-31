@@ -14,7 +14,7 @@ const Arrets = {
     resto2: { w0: 10, site: [-33, 33, -3, 45], corps: [-15, 15, 13.6, 35.9], jour: [0, 23, 18, 12], autos: [[29.2, 14.95, 1], [29.2, 17.85, 1], [29.2, 20.75, 1]], camions: [[-29.8, 15], [-25.8, 15], [-21.8, 15]], gens: [] },
     resto3: { w0: 10, site: [-33, 33, -3, 45], corps: [-15.5, 15.5, 13, 36.5], jour: [0, 23, 18, 12], autos: [[29.2, 14.95, 1], [29.2, 17.85, 1], [29.2, 20.75, 1]], camions: [[-29.8, 15], [-25.8, 15], [-21.8, 15]], gens: [] },
   },
-  modele: L => L.type === 'resto' ? L.modele : L.type,
+  modele: L => L.modele || L.type,
   de(L) { return this.T[this.modele(L)]; },
   /* un point du modèle sur le terrain, et l'inverse */
   pt(L, x, y) { return L.pt(Immeubles.k(L) * x, this.de(L).w0 + y); },
