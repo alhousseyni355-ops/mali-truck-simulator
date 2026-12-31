@@ -36,6 +36,7 @@ const Bati = {
     else if (n === 'trait') m = this.eclaire(S({ roughness: .6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), { ded });
     else if (n === 'ens' || n === 'ensg') m = this.eclaire(S({ map: t(n === 'ens' ? 'ens_s' : 'ens_g'), roughness: .5 }), { ded, ens: !ded });
     else if (n === 'met') m = this.eclaire(S({ map: t('met'), roughness: .5 }), { ded, ens: !ded });
+    else if (n === 'srv') m = this.eclaire(S({ map: t('srv'), roughness: .5 }), { ded, ens: !ded });
     else if (n === 'carte') m = new THREE.MeshBasicMaterial({ map: t('carte'), color: 0xd6d6d6 });
     else if (n === 'dec') m = this.eclaire(S({ map: t('dec_s'), roughness: .85, alphaTest: .42, side: THREE.DoubleSide, envMapIntensity: .4 }), { ded, feuille: 1 });
     else if (n === 'sol') m = this.eclaire(S({ map: t('sol'), roughnessMap: t('sol_r'), roughness: 1.25, envMapIntensity: .28 }), { ded, lm });
@@ -49,7 +50,7 @@ const Bati = {
   reflets(d, o, n = 1) { this.env.d = d; this.env.o = o; for (const k in this.M) { const m = this.M[k]; if (!m.isMeshStandardMaterial) continue; const e = m.userData.q === 'verre' ? o : m.userData.ded ? d : o; if (!m.envMap !== !e) m.needsUpdate = true; m.envMap = e; if (m.userData.q === 'verre') m.envMapIntensity = n; } },
   /* un bâtiment entier ; le même n'est chargé qu'une fois */
   charge(nom, recu) {
-    return this.L[nom] ||= Promise.all([this.communes(), nom.startsWith('garage') && this.image('ens_g', { ani: 8 }), recu ? recu(this.base + nom + '.glb') : fetch(this.base + nom + '.glb').then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }), this.image(nom + '_lum', { srgb: false })]).then(([, , b, lm]) => new Promise((ok, no) => (Ch.g = Ch.g || new ChargeurGLB()).parse(b, '', g => ok(new Batiment(nom, g.scene, lm)), no))).catch(e => { delete this.L[nom]; throw e; });
+    return this.L[nom] ||= Promise.all([this.communes(), nom.startsWith('garage') ? this.image('ens_g', { ani: 8 }) : /^(station|pneus|hotel|resto|peage)/.test(nom) && this.image('srv', { ani: 8 }), recu ? recu(this.base + nom + '.glb') : fetch(this.base + nom + '.glb').then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }), this.image(nom + '_lum', { srgb: false })]).then(([, , b, lm]) => new Promise((ok, no) => (Ch.g = Ch.g || new ChargeurGLB()).parse(b, '', g => ok(new Batiment(nom, g.scene, lm)), no))).catch(e => { delete this.L[nom]; throw e; });
   },
   /* la carte du mur : même dessin que dans Blender, les camions s'y placent avec leurs vraies positions */
   proj() {

@@ -111,7 +111,7 @@ const MED = 7.2, VOL_L = 5.6, VOL_H = 6.3, VOLS = MALI.vols.map(([n, nom, ea, sa
 const med = (e, s) => { let m = 0; if (e.vols) for (const q of e.vols) m = max(m, MED * lisse(q.d + 42, q.d + 4, q.sens > 0 ? s : e.L - s)); if (e.ilots) for (const q of e.ilots) { const d = abs(s - q.s) - q.l; if (d < q.t) m = max(m, q.m * lisse(q.t, 0, d)); } return m; };
 /* chaussée élargie : péage, pesage. s0 à s1 le long de la route, jusqu'à w mètres du milieu, d'un seul côté (c) ou des deux (0) */
 /* rien ne pousse sur la chaussée élargie d'un péage ou d'un pesage, ni devant ses bureaux */
-const largeur_ = (x, z) => { const p = proche(x, z); return !!(p && p.e.larges && p.d < 27 && p.e.larges.some(q => p.s > q.s0 - 3 && p.s < q.s1 + 3 && (p.d < q.w + 2.6 || !q.c && abs(p.s - (q.s0 + q.s1) / 2) < 20))); };
+const largeur_ = (x, z) => { const p = proche(x, z); return !!(p && p.e.larges && p.d < 37 && p.e.larges.some(q => p.s > q.s0 - 3 && p.s < q.s1 + 3 && (p.d < q.w + 2.6 || !q.c && abs(p.s - (q.s0 + q.s1) / 2) < 21))); };
 const elargie = p => { if (p.e.larges) for (const q of p.e.larges) if (p.s > q.s0 && p.s < q.s1 && (!q.c || p.lat * q.c > 0) && abs(p.lat) < q.w * lisse(0, q.t, min(p.s - q.s0, q.s1 - p.s)) + 6 * lisse(q.t, 0, min(p.s - q.s0, q.s1 - p.s))) return true; return false; };
 function surVol(v, s) { let i = 0; while (i < v.N - 1 && v.S[i + 1] < s) i++; const t = serre((s - v.S[i]) / (v.S[i + 1] - v.S[i]), 0, 1); return { x: mele(v.X[i], v.X[i + 1], t), z: mele(v.Z[i], v.Z[i + 1], t), h: mele(v.H[i], v.H[i + 1], t), th: v.T[i] + tourne(v.T[i + 1] - v.T[i]) * t }; }
 /* le pont d'échangeur au-dessus de ce point, ou null */

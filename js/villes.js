@@ -19,7 +19,7 @@ Object.assign(Decor, {
     for (const n of NOEUDS) { if ((n.type === 'porte' || n.entree) && n.ville) this.zones.push({ x: n.x, z: n.z, r: 420, fait: () => this.porte(n) }); else if (n.ville && n.bras.length > 2 && (n.type === 'rond' || n.bras.some(b => b.e.cl < 2))) this.zones.push({ x: n.x, z: n.z, r: 330, fait: () => this.directions(n) }); }
     for (const v of VILLES) this.port(v);
   },
-  *lieu_(l) { const z = this.zone(), r = hasard(floor(l.x) * 7 + floor(l.z)); yield* etale(l.type === 'station' ? this.station(null, l, z) : this[l.type](z, l, l.h, r)); yield; yield* this.televerse(); this.fin(z, z.F); return z; },
+  *lieu_(l) { const z = this.zone(), r = hasard(floor(l.x) * 7 + floor(l.z)); yield* etale(this[l.type](z, l, l.h, r)); yield; yield* this.televerse(); this.fin(z, z.F); return z; },
 
   /* ---- Un carré de ville de 160 m, en détail ---- */
   *carre(c) {

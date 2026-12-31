@@ -1,5 +1,5 @@
 'use strict';
-/* Le restaurant du bord de route, les panneaux d'annonce. Et les icônes des lieux, les mêmes sur le GPS, la grande carte et les panneaux. */
+/* Les panneaux d'annonce, et les icônes des lieux, les mêmes sur le GPS, la grande carte et les panneaux. */
 const LIEUX_T = {
   garage: { nom: 'Garage', c: '#0b4a9e', p: 'M21.500 6.800a5.500 5.500 0 01-7.300 6.600L7.400 20.200a2.300 2.300 0 01-3.300-3.300l6.800-6.800a5.500 5.500 0 016.600-7.300L14.300 6l.7 2.900 2.900.7z' },
   station: { nom: 'Station-service', c: '#1f8a4c', p: 'M4 21V4.500A1.500 1.500 0 015.500 3h7A1.500 1.500 0 0114 4.500V12h1.500A2.500 2.500 0 0118 14.500V17a1 1 0 002 0V9.800l-2.800-2.900 1.400-1.400L22 9v8a3 3 0 01-6 0v-2.500a.5.5 0 00-.5-.5H14v7zM6 5.500V10h6V5.500z' },
@@ -23,7 +23,7 @@ const LIEUX_T = {
 for (const k in LIEUX_T) LIEUX_T[k].v = new Path2D(LIEUX_T[k].p);
 /* une icône : carré arrondi de couleur, dessin blanc */
 /* l'icône d'un dépôt dépend de l'entreprise : avion pour l'aéroport, patte pour le zoo… */
-const genreLieu = l => l.type === 'depot' ? { douane: 'controle' }[l.soc] || (l.soc in LIEUX_T && l.soc !== 'depot' ? l.soc : 'depot') : l.type;
+const genreLieu = l => l.type === 'depot' ? { douane: 'controle' }[l.soc] || (l.soc in LIEUX_T && l.soc !== 'depot' ? l.soc : 'depot') : l.modele === 'hotel' ? 'hotel' : l.type;
 function picto(g, type, x, y, r, fond) { const T = LIEUX_T[type]; if (!T) return; g.save(); g.translate(x, y); g.fillStyle = fond || T.c; g.strokeStyle = '#fff'; g.lineWidth = r * .2; g.beginPath(); if (g.roundRect) g.roundRect(-r, -r, 2 * r, 2 * r, r * .5); else g.rect(-r, -r, 2 * r, 2 * r); g.fill(); g.stroke(); const k = r * 1.42 / 24; g.scale(k, k); g.translate(-12, -12); g.fillStyle = '#fff'; g.fill(T.v, 'evenodd'); g.restore(); }
 const teinteLieu = l => l.soc ? hex6(SOCIETES[l.soc].c) : null;
 
@@ -34,19 +34,9 @@ Object.assign(Decor, {
   /* panneau bleu, deux cents mètres avant */
   annonce(z, q, sens) {
     const e = q.e, s = q.s - sens * 190; if (s < 20 || s > e.L - 20) return; const p = surRoute(e, s), l = 9.4, x = p.x - cos(p.th) * l * sens, w = p.z + sin(p.th) * l * sens, y = hauteur(x, w), th = p.th + (sens > 0 ? PI : 0); this.pan_ ||= {};
-    const M = this.pan_[q.type] ||= panneauTexte(256, 340, (g, W, H) => { g.fillStyle = '#0d53b0'; g.fillRect(0, 0, W, H); g.strokeStyle = '#fff'; g.lineWidth = 9; g.strokeRect(9, 9, W - 18, H - 18); g.fillStyle = '#fff'; g.fillRect(38, 34, 180, 190); g.save(); g.translate(56, 57); g.scale(6, 6); g.fillStyle = q.type === 'station' ? '#111' : LIEUX_T[q.type].c; g.fill(LIEUX_T[q.type].v, 'evenodd'); g.restore(); ecrire(g, '200 m', W / 2, 282, 70, '#fff', W - 40, 'center', 900); });
+    const T = genreLieu(q), M = this.pan_[T] ||= panneauTexte(256, 340, (g, W, H) => { g.fillStyle = '#0d53b0'; g.fillRect(0, 0, W, H); g.strokeStyle = '#fff'; g.lineWidth = 9; g.strokeRect(9, 9, W - 18, H - 18); g.fillStyle = '#fff'; g.fillRect(38, 34, 180, 190); g.save(); g.translate(56, 57); g.scale(6, 6); g.fillStyle = q.type === 'station' ? '#111' : LIEUX_T[T].c; g.fill(LIEUX_T[T].v, 'evenodd'); g.restore(); ecrire(g, '200 m', W / 2, 282, 70, '#fff', W - 40, 'center', 900); });
     for (const d of [-.45, .45]) z.F.add('uni', rond(.045, 2.9, 7), { p: [x + cos(th) * d, y + 1.45, w - sin(th) * d], c: 0x8d9296 }); z.F.add('uni', boite(1.5, 2, .05), { p: [x, y + 2.75, w], r: [0, th, 0], c: 0x9aa0a4 }); const m = new THREE.Mesh(new THREE.PlaneGeometry(1.44, 1.92), M); m.position.set(x + sin(th) * .04, y + 2.75, w + cos(th) * .04); m.rotation.y = th; z.g.add(m);
   },
-  /* ---- Restaurant de bord de route : salle, terrasse sous la paillote, grill ---- */
-  resto: petitLieu(function (z, L, y, r) {
-    const { Q, B, F } = z, th = L.versRue, P = (u, w) => L.pt(u, w); this.dalle(B, L, y, -30, 30, 7, 47, 0xe2a97c); const c = P(0, 40), T = [0xc8321f, 0x1f7a48, 0x1f5fae, 0xe07a12]; Q.immeuble(c.x, y, c.z, th, 22, 9, 1, r, { c: 0xe58a4a, rez: [FAC.maison, FAC.boutique, FAC.maison], etage: FAC.maison, he: 4 }); z.o.push({ x: c.x, z: c.z, c: cos(th), s: sin(th), w: 11, l: 4.5 }); this.enseigne(z, L, 0, 35.3, y + 4.7, 14, 1.8, L.nom, 0xd9571c);
-    const chaise = (a, t, k) => { F.add('uni', bloc(.44, .05, .44, .02, 1), { p: [a.x, y + .45, a.z], r: [0, t, 0], c: k }); F.add('uni', bloc(.44, .5, .05, .02, 1), { p: [a.x - sin(t) * .2, y + .72, a.z - cos(t) * .2], r: [0, t, 0], c: k }); for (const [i, j] of [[-.18, -.18], [.18, -.18], [.18, .18], [-.18, .18]]) F.add('uni', boite(.04, .45, .04), { p: [a.x + i, y + .22, a.z + j], c: k }); };
-    [[-17, 28], [-10.500, 26], [10.500, 26], [17, 28]].forEach(([u, w], i) => { const a = P(u, w); F.add('uni', rond(.09, 3, 7), { p: [a.x, y + 1.5, a.z], c: 0x6b4a2c }); F.add('uni', new THREE.ConeGeometry(2.7, 1.5, 18, 1), { p: [a.x, y + 3.3, a.z], c: 0xb08f52, ombre: [.75, 1, y + 2.5, y + 4] }); F.add('uni', rond(.62, .05, 18), { p: [a.x, y + .76, a.z], c: T[i] }); F.add('uni', rond(.05, .75, 7), { p: [a.x, y + .37, a.z], c: 0x5b5147 }); z.o.push({ x: a.x, z: a.z, c: 1, s: 0, w: .65, l: .65 }); for (let k = 0; k < 4; k++) { const t = k * PI / 2 + .3 * i, b = { x: a.x + sin(t) * 1.02, z: a.z + cos(t) * 1.02 }; chaise(b, t + PI, [0xf2efe6, T[(i + 1) % 4]][i % 2]); if (r() < .3) this.gens_(z, { x: a.x + sin(t) * 1.7, z: a.z + cos(t) * 1.7, y }, t + PI, r, 0); } });
-    /* le grill, le canari d'eau, le menu */
-    const g = P(-6.5, 31.4); F.add('uni', new THREE.CylinderGeometry(.42, .42, 1.5, 14, 1, false, 0, PI), { p: [g.x, y + .85, g.z], r: [PI / 2, 0, th + PI / 2], c: 0x2a2725 }); for (const d of [-.6, .6]) F.add('uni', boite(.06, .8, .06), { p: [g.x + cos(th) * d, y + .4, g.z - sin(th) * d], c: 0x2a2725 }); F.add('uni', boite(1.4, .03, .7), { p: [g.x, y + .9, g.z], r: [0, th, 0], c: 0x5e2a16 }); for (let i = 0; i < 6; i++) F.add('uni', new THREE.CapsuleGeometry(.06, .16, 3, 8), { p: [g.x + cos(th) * (i * .22 - .55), y + .97, g.z - sin(th) * (i * .22 - .55)], r: [PI / 2, th, 0], c: 0xa85a26 }); z.o.push({ x: g.x, z: g.z, c: cos(th), s: sin(th), w: .8, l: .5 }); this.gens_(z, { ...P(-6.5, 32.6), y }, th, r, 0);
-    const m = P(6.6, 31); this.ardoise ||= panneauTexte(384, 512, (g, W, H) => { g.fillStyle = '#17352a'; g.fillRect(0, 0, W, H); g.strokeStyle = '#8a5a34'; g.lineWidth = 22; g.strokeRect(11, 11, W - 22, H - 22); ecrire(g, 'MENU', W / 2, 74, 64, '#ffc21a', W - 80, 'center', 900); ['Riz gras  2 500 F', 'Tô gombo  1 500 F', 'Poulet braisé  4 000 F', 'Capitaine  3 500 F', 'Thé  500 F'].forEach((t, i) => ecrire(g, t, W / 2, 160 + i * 66, 34, '#fff', W - 70)); }); const e = new THREE.Mesh(new THREE.PlaneGeometry(1, 1.34), this.ardoise); e.position.set(m.x, y + .85, m.z); e.rotation.set(-.12, th, 0, 'YXZ'); z.g.add(e); F.add('uni', boite(1.04, 1.4, .04), { p: [m.x - sin(th) * .05, y + .84, m.z - cos(th) * .05], r: [-.12, th, 0], c: 0x6b4a2c });
-    for (const u of [-24, 24]) { const a = P(u, 30); this.lampadaire(z, F, a.x, y, a.z, th + (u < 0 ? 1 : -1) * L.cote * PI / 2); } z.voitures.push({ ...P(24, 30), y, th, k: 0, c: floor(r() * 9) }, { ...P(-25, 31), y, th: th + .06, k: 1, c: floor(r() * 9) });
-  }),
 });
 
 /* ---- Le camion se salit en roulant, la station de lavage le rend propre ---- */

@@ -71,11 +71,11 @@ body.photo #hud { display: none !important; } #photo-b { position: fixed; inset:
 #q-texte { font-size: calc(11.5 * var(--u)); font-weight: 700; line-height: 1.2; display: block; padding-top: 4px; }
 #actions { position: absolute; left: calc(50% - 14 * var(--u)); bottom: calc(6 * var(--u) + var(--pas)); transform: translateX(-50%); display: flex; gap: 8px; flex-wrap: wrap-reverse; justify-content: center; width: calc(100% - 556 * var(--u)); }
 #geste { position: absolute; left: 50%; bottom: calc(92 * var(--u) + var(--pas)); transform: translateX(-50%); background: #12161bd9; color: #fff; font-weight: 700; font-size: calc(13 * var(--u)); padding: calc(6 * var(--u)) calc(13 * var(--u)) calc(4 * var(--u)); border-radius: calc(14 * var(--u)); white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
-#actions button { background: var(--jaune); color: var(--encre); font-weight: 800; font-size: calc(13.5 * var(--u)); height: calc(36 * var(--u)); padding: 2px calc(14 * var(--u)) 0; border-radius: calc(18 * var(--u)); position: relative; box-shadow: 0 2px 8px #0006; white-space: nowrap; }
-#actions button + button { background: #f2f2f2; } #actions i { display: inline-block; width: calc(21 * var(--u)); height: calc(21 * var(--u)); margin: calc(-3 * var(--u)) calc(7 * var(--u)) 0 calc(-3 * var(--u)); vertical-align: middle; }
+#actions button { background: var(--jaune); color: var(--encre); width: calc(50 * var(--u)); height: calc(50 * var(--u)); padding: 0; border-radius: 50%; position: relative; box-shadow: 0 2px 8px #0006, inset 0 0 0 calc(2 * var(--u)) #ffffff52; display: grid; place-items: center; }
+#actions button + button { background: #f2f2f2; } #actions i { display: block; width: calc(30 * var(--u)); height: calc(30 * var(--u)); }
 #actions button::after { content: ""; position: absolute; inset: -5px -2px; }
 #actions button:active { transform: scale(.96); }
-#actions kbd { font: 800 13px/1 Overpass, Arial, sans-serif; border: 2px solid currentColor; border-radius: 5px; padding: 3px 6px 1px; margin-right: 9px; }
+#actions kbd { position: absolute; top: -9px; right: -7px; font: 800 13px/1 Overpass, Arial, sans-serif; background: #12161b; color: #fff; border: 1.5px solid #fff; border-radius: 6px; padding: 3px 5px 1px; }
 
 /* ---- Commandes au doigt ---- */
 #direction, #pedales, #levier { position: absolute; pointer-events: auto; touch-action: none; }

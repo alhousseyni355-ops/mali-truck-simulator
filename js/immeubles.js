@@ -101,9 +101,10 @@ const Immeubles = {
   /* ---- Ce que l'on peut faire ici, à pied ---- */
   actions(P) {
     const b = P.sous, l = []; if (!b) return l; const [x, y] = b.ici(P.x, P.z), I = b.I.points, pres = (p, r) => p && abs((p[2] || 0) - P.h) < 1.2 && hypot(p[0] - x, p[1] - y) < r;
-    if (b.type === 'client') { if (pres(I.mission, 1.9)) l.push({ t: 'Choisir une mission', f: () => Ui.bureau(b.L) }); return l; }
+    if (Arrets.T[b.nom]) return Arrets.actions(b, pres);
+    /* les missions se prennent à l'accueil, dès l'entrée ; plus besoin d'aller chez le patron */ if (b.type === 'client') { const s = b.I.gens.find(g => g.r === 'secretaire'); if (pres(s ? s.p : I.mission, 2.3) || pres(I.mission, 1.9)) l.push({ t: 'Choisir une mission', f: () => Ui.bureau(b.L) }); return l; }
     if (b.type === 'garage') { if (pres(I.repos, 3)) l.push({ t: 'Se reposer', f: () => J.fatigue < .12 ? Ui.dire('Tu es déjà en forme.') : Jeu.dormir(0) }); if (Services.atelier() === b.L && !this.occupe(b.L) && this.couvert(b, x, y, P.h)) l.push({ t: 'Réparer', f: () => Ui.prix(b.L) }); return l; }
-    if (pres(I.patron, 2)) l.push({ t: 'M’asseoir à mon bureau', f: () => this.assieds(b) }); for (const g of b.I.gens) { const k = g.r === 'secretaire2' ? 'secretaire' : g.r === 'controle2' ? 'controle' : g.r; if (!POSTES[k] || k === 'gardien' || !pres(g.p, 2.1)) continue; const q = J.staff[k]; l.push({ t: q ? 'Parler à ' + q.nom.split(' ')[0] : 'Recruter : ' + POSTES[k].nom.toLowerCase(), f: () => Ui.siegePoste(k, b.L.ville.id) }); }
+    if (pres(I.patron, 2)) l.push({ t: 'M’asseoir à mon bureau', f: () => this.assieds(b) }); for (const g of b.I.gens) { const k = g.r === 'secretaire2' ? 'secretaire' : g.r === 'controle2' ? 'controle' : g.r; if (!POSTES[k] || k === 'gardien' || !pres(g.p, 2.1)) continue; const q = J.staff[k]; if (k === 'secretaire') l.push({ t: 'Choisir une mission', f: () => Ui.menu('missions') }); l.push({ t: q ? 'Parler à ' + q.nom.split(' ')[0] : 'Recruter : ' + POSTES[k].nom.toLowerCase(), f: () => Ui.siegePoste(k, b.L.ville.id) }); }
     if (pres(I.maquette, 2)) l.push({ t: 'Agrandir le bureau', f: () => Ui.bureaux(b.L.ville.id) }); if (pres(I.lit, 2.2)) l.push({ t: 'Se reposer', f: () => Ui.siegePoste('lit') }); return l;
   },
   /* ---- Assis au bureau du patron ---- */
